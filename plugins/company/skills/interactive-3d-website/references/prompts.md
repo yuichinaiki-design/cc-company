@@ -17,6 +17,8 @@ Show me a preview before publishing.
 
 これが無いと Astra は「説明文＋コード断片」で返してくることがある。欲しいのは動くサイトなので、最初から形と場所を言う。
 
+Notion 記事の著者は、生成の前に ChatGPT とコンセプトを固め、**1 本の制作プロンプト**にしてから Work でサイトを組む、と書いている。下の §1-7 がその原文。
+
 ---
 
 ## 1. 素材（Higgsfield）
@@ -91,13 +93,80 @@ Take control of my computer using GPT-6 Astra and do the following:
 
 番号付きの手順 ＋ 「満足できなければ前の手順に戻れ」の 1 行が効く。サイト制作でも同じ書き方が使える。
 
-### 1-6. スクロール映像（Seedance 2.5、パターン C）
+### 1-6. スクロール映像（パターン C）
 
 ```
-Using Higgsfield (Seedance 2.5), generate ONE continuous 15-second shot with no cuts:
+Using Higgsfield, generate ONE continuous 15-second shot with no cuts (use the current video model from `higgsfield model list`; skills and the CLI README name Seedance 2.5):
 {製品} on {舞台}. Camera starts wide, slowly orbits and pushes in to a macro detail of {ディテール}.
 {ライティング}, {色調}, photoreal, stable exposure, no text, no people.
 ```
+
+### 1-7. Notion 記事のマスタープロンプトと作例（原文）
+
+Igor Kosovskiy の記事（2026-12-30 に本文を確認）にあるプロンプト。記事の主題は、製品を主役にしたシネマティックなサイトで、GLB や Three.js の指定は含まれない。ショールームや分解ビューが必要なときは、このあと §2 の型を使う。
+
+マスタープロンプト:
+
+```
+Build a visually striking, fully functional interactive website around the product I uploaded.
+
+Use the Higgsfield plugin to generate the cinematic visual assets and videos needed for the experience, then build the working website around those assets.
+
+The product must stay visually consistent throughout the experience.
+
+Create a premium, art-directed website with:
+- a full-screen cinematic hero
+- smooth scroll-based animation
+- immersive transitions between sections
+- interactive product moments
+- 3D-style product movement and rotation where appropriate
+- responsive typography and UI
+- seamless video backgrounds or generated transitions
+- no abrupt cuts, visual overlaps or laggy transitions
+
+Treat the website like a short interactive commercial, not a traditional landing page.
+
+First define a clear visual concept and interaction scenario around the product. Then generate the required Higgsfield assets and build the website.
+
+Important: make the interactions meaningful to the product. Do not add random floating elements or generic AI effects.
+```
+
+ランプの例（写真を添える）:
+
+```
+Build an interactive product website for this lamp.
+
+The lamp is the hero object throughout the experience.
+
+Start in a bright minimalist interior during daytime. As the user scrolls, slowly transition the room from day to sunset and then night.
+
+The lamp should rotate slightly with cursor movement, turn on during the transition to night, cast realistic light into the room and reveal different materials and details through close-up cinematic shots.
+
+Create seamless Higgsfield video transitions between the different lighting states so the whole experience feels like one continuous film.
+```
+
+スニーカーの例（写真を添える）:
+
+```
+Build an interactive sneaker website around this exact product.
+
+The central idea is ONE SNEAKER — THREE WORLDS.
+
+Create three visual environments:
+1. Desert
+2. Glacier
+3. Volcanic landscape
+
+Each world should have its own sneaker colour, environment, lighting, typography and interface accents.
+
+When the user switches between colourways, use cinematic Higgsfield-generated video transitions so the environment transforms smoothly instead of simply cutting between backgrounds.
+
+The sneaker should remain the central object and feel 3D: allow the user to drag or move the cursor to rotate it and inspect it from different angles.
+
+Keep the whole experience premium, cinematic and highly art-directed.
+```
+
+著者は、最初の版のあと同じ会話で見た目を直す、とも書いている。例: 「Make the transition slower and more cinematic.」「The product changes shape between scenes — keep it identical.」
 
 ---
 
@@ -208,7 +277,7 @@ Keep everything client-side (no SSR of Three.js). Follow the existing design tok
 ## 4. 公開
 
 ```
-Publish this to Sites as "{slug}". First show me the preview URL and wait for my OK.
+Build this as a website with @Sites. Save a version and show me the preview before deploying. Wait for my OK.
 ```
 
 公開後の共有前に:

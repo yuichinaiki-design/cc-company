@@ -129,9 +129,9 @@ cc-company/
 
 | スキル | 呼び出し | 何をするか |
 |------|---------|-----------|
-| インタラクティブ 3D Web サイト | `/interactive-3d-website` | ChatGPT（GPT-6 Astra）と Higgsfield で、回せる・分解できる・スクロールで動く 3D サイトを企画から公開まで作る。素材は Higgsfield（GLB / 画像 / 動画）、サイトは Astra、公開は ChatGPT Sites / Higgsfield website / 自前ホスティング |
+| インタラクティブ 3D Web サイト | `/interactive-3d-website` | ChatGPT（Astra）と Higgsfield で、回せる・分解できる・スクロールで動く 3D サイトを企画から公開まで作る。素材は Higgsfield（GLB / 画像 / 動画）、サイトは Astra、公開は ChatGPT Sites / Higgsfield website / 自前ホスティング |
 
-「3D サイト」「回せる LP」「Three.js」「Higgsfield で 3D」と話しかけると、秘書からもこのスキルに繋がります。
+`/interactive-3d-website` で呼び出します。ChatGPT と Higgsfield でインタラクティブな 3D サイトを作る、と依頼されたときにも使います。「サイトを作って」「3D モデルが欲しい」だけの依頼では使いません。
 
 ## ライセンス
 

@@ -1,28 +1,26 @@
 ---
 name: interactive-3d-website
 description: >
-  ChatGPT（GPT-6 Astra）と Higgsfield を組み合わせて、ブラウザで回せる・分解できる・スクロールで動く
-  「インタラクティブ 3D Web サイト」を、企画 → 素材生成 → ビルド → 検証 → 公開まで一気通貫で作るスキル。
-  製品ショールーム、分解図（エクスプローデッドビュー）、パーツをクリックすると説明が出るビューア、
-  スクロール連動のカメラ演出、3D ポートフォリオ、キャラクターが動くサイトなどが対象。
-  「3Dサイト」「3Dで回せるLP」「360度で製品を見せたい」「分解図をWebで」「WebGL / Three.js のサイト」
-  「Higgsfield で3Dモデル」「GLB をサイトに埋め込みたい」「ChatGPT でサイトを公開（Sites）」「Spline みたいな動くサイト」
-  「Astra にサイトを作らせたい」などの言葉が出たら、ユーザーが「スキル」と言わなくても必ずこのスキルを使うこと。
-  Higgsfield の 3D / 画像 / 動画モデルの使い分け、Astra へのビルド指示の型、Three.js の実装パターン、
-  公開経路（ChatGPT Sites / Higgsfield website CLI / 自前ホスティング）、QA チェックまで含む。
+  ChatGPT（Astra）と Higgsfield で、ブラウザ上で回す・分解する・スクロールで動かす
+  インタラクティブな 3D Web サイトを、企画から公開まで作る。
+  /interactive-3d-website で呼び出す。
+  使うのは、その呼び出しがあったときか、ChatGPT と Higgsfield を使って
+  3D の製品サイト・ショールーム・分解ビュー・3D ポートフォリオを企画から公開まで作りたい、
+  と依頼されたときに限る。
+  「サイトを作って」「3D モデルが欲しい」「Three.js を教えて」「LP を書いて」だけでは使わない。
 trigger: /interactive-3d-website
 ---
 
 # インタラクティブ 3D Web サイト（ChatGPT + Higgsfield）
 
 **目的**: 「製品を 360 度回して、パーツをクリックすると説明が出て、スクロールでカメラが寄る」ような
-3D Web サイトを、コードを 1 行も手で書かずに **ChatGPT（GPT-6 Astra）に組ませ、素材は Higgsfield に作らせ、ライブ URL まで届ける**。
+3D Web サイトを、コードを 1 行も手で書かずに **ChatGPT（Astra）に組ませ、素材は Higgsfield に作らせ、ライブ URL まで届ける**。
 
 役割分担はこう覚える。
 
 ```
 Higgsfield  = 素材工場   … 3D モデル（GLB）、リファレンス画像、動画ループ、テクスチャ、カバー画像
-GPT-6 Astra = 建築家＋大工 … 仕様を決め、Three.js でサイトを組み、動かして直し、公開する
+Astra = 建築家＋大工 … 仕様を決め、Three.js でサイトを組み、動かして直し、公開する
 あなた（Claude） = 現場監督 … 体験を設計し、プロンプトを書き、QA し、公開経路を選ぶ
 ```
 
@@ -34,8 +32,14 @@ Astra はコードを書けるが「何を見せると刺さるか」「どの�
 ## いつ使うか
 
 - `/interactive-3d-website` を実行したとき
-- 「3D サイト」「回せる LP」「分解図を Web で」「Three.js / WebGL」「Higgsfield で 3D」「Sites で公開」と言われたとき
-- cc-company の運営モードで、マーケティング / クリエイティブ部署に 3D コンテンツや WebGL の依頼が来たとき
+- ChatGPT と Higgsfield を使い、回せる・分解できる・スクロールで動く 3D の製品サイト、ショールーム、分解ビュー、3D ポートフォリオを、企画から公開まで作りたいと依頼されたとき
+
+次の依頼では使わない。
+
+- 普通の Web サイト、LP、文章だけのページ
+- 3D モデルや画像を 1 つ作るだけ
+- Three.js / WebGL の一般的な実装相談
+- Higgsfield で画像や動画を出すだけ
 
 ---
 
@@ -73,7 +77,8 @@ Step 6  チャットで直し続ける
 4. **手持ちの素材と制約** —— 既存の 3D データ（GLB / FBX / CAD）、製品写真、ブランド色・フォント、公開先の希望、納期
 
 環境ごとのセットアップ手順は `references/setup.md`。ChatGPT で使う場合は
-**Work モードで Astra を選び、ツールメニューで Higgsfield を ON にする** ところまで確認してから進む。
+**Astra を選び、推論を Medium 以上にし、会話で @Higgsfield が使える** ところまで確認してから進む。
+タブが分かれている画面では Work を開く。Notion 記事の著者も、先に ChatGPT とコンセプトを固めてから 1 本の制作プロンプトにする。
 
 返答が得られない状況（自動実行など）では、置いた前提をビルドシートの先頭に書き、パターン A・環境 (a) で進める。
 
@@ -109,7 +114,7 @@ Step 6  チャットで直し続ける
 
 ### 2-1. リファレンス画像を先に作る
 
-写真が無い / まだ製品が無いときは、Higgsfield の画像モデル（GPT Image 2.5 / Nano Banana 2）で
+写真が無い / まだ製品が無いときは、Higgsfield の画像モデル（CLI の `MODELS.md` では GPT Image 2.5。Nano Banana 2 を使うなら ID は `nano_banana_flash`）で
 **白背景・同一スケール・正面 / 側面 / 背面 / 上面の 4 面図**を 1 枚のシートとして作る。
 3D 化モデルは複数枚の参照があるほど形が安定する（1〜4 枚まで渡せる）。
 
@@ -213,11 +218,11 @@ Astra は自力で組めるが、次の 5 点は最初の指示に必ず入れ�
 
 | 経路 | 向く場面 | 手順の要点 | 詳細 |
 |---|---|---|---|
-| **ChatGPT Sites** | ChatGPT で作った流れのまま最速で URL を出す | Astra に「Sites に公開して」。先にプレビューを見る。URL は `*.chatgpt.site` 形式 | `references/publish.md` |
-| **Higgsfield website（CLI）** | Claude Code / Cursor で作業中。フルスタック（DB / ストレージ）や独自サブドメインが欲しい | `higgsfield website create --type website --subdomain <slug>` → `repo-access` → 編集 → `deploy` | `references/publish.md` |
+| **ChatGPT Sites** | ChatGPT で作った流れのまま URL を出す | プロンプトに website を入れるか `@Sites`。先にプレビューを見る。デプロイすると URL が出て、新規は既定で非公開 | `references/publish.md` |
+| **Higgsfield website（CLI）** | Claude Code / Cursor で作業中。フルスタック（DB / ストレージ）や独自サブドメインが欲しい | `higgsfield website create --type website --category other --subdomain <slug>` → `repo-access` → 編集 → `deploy` | `references/publish.md` |
 | **自前ホスティング** | 既存サイトに組み込む、独自ドメイン、CI で回す | 静的ファイル（HTML / JS / GLB）を Cloudflare Workers・Vercel・GitHub Pages 等に置く | `references/publish.md` |
 
-**ChatGPT では Higgsfield の Website Builder スキルは使えない**（Higgsfield のヘルプセンター記載）。ChatGPT で完結させるなら「素材 = Higgsfield、サイトと公開 = Astra + Sites」の分担になる。
+このスキルの既定は「素材 = Higgsfield、サイトと公開 = Astra + Sites」。2026-12-26 更新の Higgsfield ヘルプは、ChatGPT からもウェブサイトを作って公開できると書いている。Sites 以外で出す場合は、ユーザーに経路を選んでもらう。
 
 ---
 
@@ -246,9 +251,9 @@ Astra は自力で組めるが、次の 5 点は最初の指示に必ず入れ�
 ## 素材（Higgsfield）
 | 素材 | モデル | 入力 | 主なパラメータ | 状態 |
 |---|---|---|---|---|
-| 4 面図 | GPT Image 2.5 | プロンプト | 白背景・同一スケール | 未 |
+| 4 面図 | GPT Image 2.5（`gpt_image_2_5`） | プロンプト | 白背景・同一スケール | 未 |
 | 本体 GLB | multi_image_to_3d | 4 面図 | texture, pbr, polycount 80k | 未 |
-| カバー | GPT Image 2.5 | プロンプト | 1200x630 | 未 |
+| カバー | GPT Image 2.5（`gpt_image_2_5`） | プロンプト | 1200x630 | 未 |
 
 ## サイト仕様
 - 構成: {ヒーロー / 3D ビューア / 説明 / CTA}
@@ -273,8 +278,8 @@ Astra は自力で組めるが、次の 5 点は最初の指示に必ず入れ�
 
 - **クレジット**: Higgsfield の生成（特に動画・3D）はクレジットを消費する。動画は本数を絞り、3D は参照画像を整えてから 1 発で決める
 - **権利**: 実在製品・キャラクター・他社ロゴの 3D 化は権利者の許諾が要る。既存の 3D 素材を使うときはライセンスをビルドシートに書く
-- **環境の差**: GPT-6 Astra は ChatGPT の Work モード（Plus は Work と Codex のみ）で使える。UI の文言や配置は変わるので、`references/setup.md` の手順で迷ったら「Higgsfield プラグインが ON になっているか」だけ確かめて進む
-- **技術の変化**: このスキルはドキュメントの形で読めた一次情報だけを土台にしている。何を根拠にしたかは `references/sources.md`。合わない点があればそこから当たり直す
+- **環境の差**: サイト作成などの Work の道具は、Astra を選び推論を Medium 以上にしたときに使える、と 2026-12-30 時点の OpenAI ヘルプにある。Chat と Work のタブは統合が進んでいる。UI の文言は変わるので、`references/setup.md` で迷ったら「Astra か」「@Higgsfield が使えるか」だけ確かめて進む
+- **技術の変化**: 根拠と確認日は `references/sources.md`。2026-09-16 に初版を書き、2026-12-30 に Notion 本文と現行の公開ドキュメントへ突き合わせた。合わない点があればそこから当たり直す
 
 ---
 

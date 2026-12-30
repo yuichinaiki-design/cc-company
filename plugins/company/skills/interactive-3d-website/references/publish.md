@@ -5,7 +5,7 @@
 
 | 経路 | 向く場面 | 得られる URL | 更新の仕方 |
 |---|---|---|---|
-| ChatGPT Sites | ChatGPT で作った流れのまま最速で出す | `*.chatgpt.site`（事例では `{slug}.{ユーザー名}.chatgpt.site`） | 会話で頼む |
+| ChatGPT Sites | ChatGPT で作った流れのまま出す | デプロイ時に出る URL。公式ヘルプはアドレス例として `chatgpt.site` に触れている。個人アカウントの既定 URL はユーザー名ではなくランダムな識別子 | 会話で頼む。プロンプトに website を入れるか `@Sites` |
 | Higgsfield website（CLI） | Claude Code / Cursor で作業。DB・ストレージ・独自サブドメインが要る | Higgsfield 側のサブドメイン（`--subdomain` で指定） | `git push` → `higgsfield website deploy` |
 | 自前ホスティング | 既存サイトに組み込む、独自ドメイン、CI | 任意 | 通常のデプロイ |
 
@@ -13,19 +13,21 @@
 
 ## 1. ChatGPT Sites
 
-Sites は、ChatGPT の中で Astra が **Web サイト・Web アプリ・ゲームを作り、ホストし、共有する**仕組み。プロンプトから直接 URL が出る。
+Sites は、ChatGPT の中で **Web サイトや軽いアプリを作り、プレビューし、公開し、共有する**仕組み。Web とデスクトップアプリの両方で使える。Plus / Pro と、Business / Enterprise で使える。Enterprise では公開が既定でオフのことがある。
 
-手順:
+手順（OpenAI Help「Creating and using ChatGPT Sites」、2026-12-30）:
 
-1. ビルドが動く状態になったら「**Sites にプレビューを出して**」と頼み、URL を開いて Step 4 の QA をする
-2. 直しを頼む（`prompts.md` §3）。直ったら「**"{slug}" として Sites に公開して**」
-3. 共有前に OG を確認: 「タイトル・説明・cover.jpg を OG に設定して、リンクプレビューの見え方を見せて」
+1. プロンプトに **website** を入れるか、**@Sites** と書く。ビルドできたらプレビューを見て Step 4 の QA をする
+2. 直しを頼む（`prompts.md` §3）。デプロイすると URL が出る。**新しい Site は既定で非公開**。共有する相手は Share で選ぶ
+3. 公開前に版を残したいときは、デプロイせずに版を保存するよう頼む。デプロイした URL は本番になる
+4. 共有前に OG を確認: 「タイトル・説明・cover.jpg を OG に設定して、リンクプレビューの見え方を見せて」
 
 注意:
 
 - GLB や動画はサイトと一緒にホストされる。**重いファイルほど読み込みが遅い**ので、`3d-assets.md` §4 の軽量化を公開前に済ませる
-- 事例の URL は `moonlit-forge-studio.op7418.chatgpt.site` や `microduck-assembly-lab.yishan-lin.chatgpt.site` のように **slug + ユーザー名**の形。slug は短く覚えやすく
-- Sites 側の slug の制約は未確認。**英小文字・数字・ハイフンだけ、5 文字以上**にしておけば、§2 の Higgsfield website の規則にもそのまま使い回せる
+- 個人アカウントの既定 URL は、ユーザー名ではなくランダムな識別子になる。プロフィールを公開したりユーザー名を変えたりすると、URL にユーザー名が入ることがある
+- 2026-09 の公開事例には `moonlit-forge-studio.op7418.chatgpt.site` のような URL がある。今の既定が同じ形とは限らない
+- slug に使える文字の公式な制約は、2026-12-30 のヘルプ本文では確認できなかった。短い英小文字・数字・ハイフンにしておく
 - 独自ドメインや DB が要るなら、次の Higgsfield website か自前ホスティングへ
 
 ---
@@ -33,12 +35,13 @@ Sites は、ChatGPT の中で Astra が **Web サイト・Web アプリ・ゲー
 ## 2. Higgsfield website（CLI）
 
 Higgsfield の `higgsfield website …` は **React 19 + TanStack Start（SSR）を 1 つの Cloudflare Worker として**デプロイする。D1（DB）/ R2（ストレージ）/ KV / Durable Objects / Containers が使える。
-公式 skills の `higgsfield-websites`（`/higgsfield:websites`）がこの流れを一式面倒を見る。
+公式 skills の `higgsfield-websites`（`/higgsfield:higgsfield-websites`）がこの流れを一式面倒を見る。
 
 ```bash
-# 1. 作る（--type は必須。3D ビューアのような「ユーザーが生成を行わない」サイトは website）
+# 1. 作る（--type と --category は必須。3D ビューアのように訪問者が生成しないサイトは website）
+#    --category は `higgsfield website categories` の一覧から近いものを選ぶ。迷えば other
 #    --subdomain は必ず付ける（省略するとランダムな slug になる）
-higgsfield website create --type website --subdomain earbuds-showroom
+higgsfield website create --type website --category other --subdomain earbuds-showroom
 #    → website_id が返る
 
 # 2. リポジトリへのアクセスを得て、ローカルで編集（コードは app/ 配下。bun/ビルドは app/ で実行）
@@ -59,13 +62,13 @@ higgsfield website publish <website_id>
 
 ルール（公式 skill から）:
 
-- `--subdomain` は **5 文字以上**、小文字・数字・単一ハイフンのみ。`api` / `www` / `app` などは予約済み
+- `--subdomain` は **4 文字より長く**、小文字・数字・単一ハイフンのみ。`api` / `www` / `app` などは予約済み
 - `--type website` は「Higgsfield 連携なし・実行時の AI 生成なし」のサイト。**ビルド時に Higgsfield で素材を作って同梱するのは問題ない**（訪問者から見えない）。訪問者に画像・動画を生成させる機能を付けるなら `--type app`
 - **カバーとメタデータはビルドの一部**。`app/src/app-meta.json` に `og_title` / `og_description` / `favicon_url` / `og_image_url` を入れる。空のまま publish すると空のカードになる
 - `deploy` は **即ライブ**。壊れた状態を push しない。ローカルで動かしてから
 - サブドメインの変更は `higgsfield website rename <website_id> --subdomain <new>`
 
-ChatGPT ではこの経路は使えない（Website Builder は Claude / Cursor / CLI 向け）。ChatGPT で作った Three.js のコードを、ここに移植して公開することはできる。
+この CLI 経路は Claude Code / Cursor 向け。2026-12-26 更新の Higgsfield ヘルプは、ChatGPT からもサイトを作って公開できると書いている。ChatGPT で作った Three.js のコードを、この CLI 経路へ移植して公開することもできる。
 
 ---
 

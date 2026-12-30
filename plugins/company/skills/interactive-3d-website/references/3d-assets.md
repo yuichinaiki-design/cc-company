@@ -8,7 +8,7 @@
 
 3D 化モデルは参照画像の枚数と質で形が決まる（1〜4 枚渡せる）。写真が無い、または製品がまだ無いときは画像モデルで作る。
 
-**プロンプトの型**（画像モデル: GPT Image 2.5 / Nano Banana 2）
+**プロンプトの型**（画像モデル: 2026-12-30 時点の CLI `MODELS.md` では GPT Image 2.5 / `gpt_image_2_5`。Nano Banana 2 の ID は `nano_banana_flash`。`nano_banana_2` は Nano Banana Pro）
 
 ```
 Product reference sheet of {製品名・特徴}: front view, left side view, back view, top view,
@@ -21,6 +21,7 @@ no shadows, no text, no props. Orthographic look, sharp edges, true colors.
 - 4 面が **同じスケール・同じ製品**に見えるかだけ確認する。ずれていたら作り直す（3D 化のやり直しより安い）。
 - 手元に実物があるなら、白い紙の上で撮った写真 4 枚のほうが確実。
 - CLI: `higgsfield generate create gpt_image_2_5 --prompt "..." --wait`
+- skills v0.14.0 の README は画像の既定として GPT Image 2.6（`gpt_image_2_6`）を挙げている。2026-12-30 の `MODELS.md` にはその ID が無かったので、使う前に `higgsfield model list` で確かめる
 
 **写真が 1〜3 枚だけあるとき**: 3D 化に足りないのは「反対側」と「上下」。選択肢は 2 つ。
 
@@ -125,7 +126,7 @@ slowly orbits and pushes in to a macro detail of {ディテール}. {ライテ�
 photoreal, stable exposure, no text, no people.
 ```
 
-- CLI: `higgsfield generate create seedance_2_5 --prompt "..." --image ./storyboard.png --wait`（パラメータは `higgsfield model get seedance_2_5`）
+- CLI: skills と CLI README は Seedance 2.5 を動画の既定として案内している。2026-12-30 の `MODELS.md` には `seedance_2_5` が無く、`seedance_2_0` までだった。実行前に `higgsfield model list` で ID を確かめ、ある方を使う。画像から動かすなら、skills の案内どおり開始画像を渡す
 - 動画はクレジット消費が大きい。ストーリーボード画像（1 枚）で構図を固めてから本番 1 本にする。
 
 ### カバー / OG 画像
